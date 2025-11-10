@@ -20,9 +20,9 @@ public class ConsultaBO {
 
         // Inserir
         public void inserirConsultaBo(Consulta consulta) throws ClassNotFoundException, SQLException {
-            ConsultaDAO alunoDao = new ConsultaDAO();
+            ConsultaDAO consultaDao = new ConsultaDAO();
             // Regra de negocios
-            alunoDao.inserirConsulta(consulta);
+            consultaDao.inserirConsulta(consulta);
         }
 
         // Atualizar
@@ -34,11 +34,11 @@ public class ConsultaBO {
 
         // Deletar
         public void deletarConsultaBo(int id) throws ClassNotFoundException, SQLException {
-            ConsultaDAO alunoDao = new ConsultaDAO();
+            ConsultaDAO consultaDao = new ConsultaDAO();
 
             // Regra de negocios
 
-            alunoDao.deletarConsulta(id);
+            consultaDao.deletarConsulta(id);
         }
 
 

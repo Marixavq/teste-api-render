@@ -69,25 +69,60 @@ public class ConsultaDAO {
 
     // Update
     public String atualizarConsulta(Consulta consulta) throws SQLException {
-        PreparedStatement stmt = minhaConexao.prepareStatement
-                ("UPDATE HC_CONSULTA SET ID_ESPECIALIDADE = ?, ID_PROFISSIONAL = ?, DATA = ?, HORARIO = ?, DURACAO = ?, SALA = ?, STATUS = ? WHERE ID_CONSULTA = ?");
+        // Buscar ID do profissional pelo nome
+        PreparedStatement stmtProf = minhaConexao.prepareStatement(
+                "SELECT ID_PROFISSIONAL FROM HC_PROFISSIONAL WHERE NOME_PROFISSIONAL = ?"
+        );
+        stmtProf.setString(1, consulta.getProfissional().getNomeProfissional());
+        ResultSet rsProf = stmtProf.executeQuery();
 
-        //os ids foram inseridos diretamente para não quebrar a integridade referencial do BD
-        stmt.setInt(1, 1); // id_especialidade
-        stmt.setInt(2, 1); // id_profissional
+        if (!rsProf.next()) {
+            rsProf.close();
+            stmtProf.close();
+            return "Profissional não encontrado!";
+        }
+        int idProfissional = rsProf.getInt("ID_PROFISSIONAL");
+        rsProf.close();
+        stmtProf.close();
+
+        // Buscar ID da especialidade pelo nome
+        PreparedStatement stmtEsp = minhaConexao.prepareStatement(
+                "SELECT ID_ESPECIALIDADE FROM HC_ESPECIALIDADE WHERE NOME_ESPECIALIDADE = ?"
+        );
+        stmtEsp.setString(1, consulta.getEspecialidade().getNomeEspecialidade());
+        ResultSet rsEsp = stmtEsp.executeQuery();
+
+        if (!rsEsp.next()) {
+            rsEsp.close();
+            stmtEsp.close();
+            return "Especialidade não encontrada!";
+        }
+        int idEspecialidade = rsEsp.getInt("ID_ESPECIALIDADE");
+        rsEsp.close();
+        stmtEsp.close();
+
+        // Atualizar a consulta
+        PreparedStatement stmt = minhaConexao.prepareStatement(
+                "UPDATE HC_CONSULTA SET ID_ESPECIALIDADE = ?, ID_PROFISSIONAL = ?, DATA = ?, HORARIO = ?, DURACAO = ?, SALA = ?, STATUS = ? WHERE ID_CONSULTA = ?"
+        );
+
+        stmt.setInt(1, idEspecialidade);
+        stmt.setInt(2, idProfissional);
 
         // DATA
         stmt.setDate(3, java.sql.Date.valueOf(consulta.getData().split(" ")[0]));
 
-        // HORARIO (VARCHAR2)
+        // HORARIO
         String horarioFormatado = consulta.getHorario();
+        if (horarioFormatado.length() == 5) {
+            horarioFormatado += ":00";
+        }
         stmt.setString(4, horarioFormatado);
 
         stmt.setString(5, consulta.getDuracao());
         stmt.setString(6, consulta.getSala());
         stmt.setString(7, consulta.getStatus());
         stmt.setInt(8, consulta.getIdConsulta());
-
 
         stmt.executeUpdate();
         stmt.close();
